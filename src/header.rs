@@ -12,6 +12,7 @@ pub struct Header {
 #[derive(Default)]
 struct Flags(u16);
 
+#[allow(dead_code)]
 impl Flags {
     fn to_be_bytes(&self) -> [u8; 2] {
         self.0.to_be_bytes()
@@ -153,12 +154,20 @@ impl Header {
         let mut buf = [0u8; 12];
         let mut cursor = std::io::Cursor::new(&mut buf[..]);
 
-        cursor.write_all(&self.id.to_be_bytes());
-        cursor.write_all(&self.flags.to_be_bytes());
-        cursor.write_all(&self.question_count.to_be_bytes());
-        cursor.write_all(&self.answer_record_count.to_be_bytes());
-        cursor.write_all(&self.authority_record_count.to_be_bytes());
-        cursor.write_all(&self.additional_record_count.to_be_bytes());
+        cursor.write_all(&self.id.to_be_bytes()).unwrap();
+        cursor.write_all(&self.flags.to_be_bytes()).unwrap();
+        cursor
+            .write_all(&self.question_count.to_be_bytes())
+            .unwrap();
+        cursor
+            .write_all(&self.answer_record_count.to_be_bytes())
+            .unwrap();
+        cursor
+            .write_all(&self.authority_record_count.to_be_bytes())
+            .unwrap();
+        cursor
+            .write_all(&self.additional_record_count.to_be_bytes())
+            .unwrap();
 
         buf
     }
