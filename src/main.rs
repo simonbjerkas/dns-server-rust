@@ -1,4 +1,5 @@
 mod header;
+mod question;
 
 use std::net::UdpSocket;
 
@@ -12,7 +13,12 @@ fn main() {
                 println!("Received {} bytes from {}", size, source);
                 let mut header = header::Header::default();
                 header.flags.set_qr(true);
-                let response = header.to_bytes();
+
+                let question = question::Question::default();
+
+                let mut response = Vec::new();
+                response.extend_from_slice(&header.to_bytes());
+                response.extend_from_slice(&question.to_bytes());
                 udp_socket
                     .send_to(&response, source)
                     .expect("Failed to send response");
