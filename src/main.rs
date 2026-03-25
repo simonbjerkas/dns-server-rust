@@ -10,7 +10,9 @@ fn main() {
         match udp_socket.recv_from(&mut buf) {
             Ok((size, source)) => {
                 println!("Received {} bytes from {}", size, source);
-                let response = header::Header::default().to_bytes();
+                let mut header = header::Header::default();
+                header.flags.set_qr(true);
+                let response = header.to_bytes();
                 udp_socket
                     .send_to(&response, source)
                     .expect("Failed to send response");

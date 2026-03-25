@@ -2,7 +2,7 @@ use std::io::Write;
 
 pub struct Header {
     id: u16,
-    flags: Flags,
+    pub flags: Flags,
     question_count: u16,
     answer_record_count: u16,
     authority_record_count: u16,
@@ -10,7 +10,7 @@ pub struct Header {
 }
 
 #[derive(Default)]
-struct Flags(u16);
+pub struct Flags(u16);
 
 #[allow(dead_code)]
 impl Flags {
@@ -21,7 +21,7 @@ impl Flags {
     /// Set the query or response.
     ///
     /// If val is true, set to response. If val is false, set to query
-    fn set_qr(&mut self, val: bool) {
+    pub fn set_qr(&mut self, val: bool) {
         if val {
             self.0 |= 1 << 15;
         } else {
