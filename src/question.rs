@@ -26,7 +26,7 @@ impl Question {
     }
 }
 
-fn encode_name(name: &str) -> Vec<u8> {
+pub fn encode_name(name: &str) -> Vec<u8> {
     let mut out = Vec::new();
 
     for label in name.split('.') {

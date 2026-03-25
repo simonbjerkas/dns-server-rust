@@ -1,3 +1,4 @@
+mod answer;
 mod header;
 mod question;
 
@@ -17,9 +18,12 @@ fn main() {
 
                 let question = question::Question::default();
 
+                let answer = answer::Answer::default();
+
                 let mut response = Vec::new();
                 response.extend_from_slice(&header.to_bytes());
                 response.extend_from_slice(&question.to_bytes());
+                response.extend_from_slice(&answer.to_bytes());
 
                 udp_socket
                     .send_to(&response, source)
