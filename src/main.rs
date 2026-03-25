@@ -13,12 +13,14 @@ fn main() {
                 println!("Received {} bytes from {}", size, source);
                 let mut header = header::Header::default();
                 header.flags.set_qr(true);
+                header.set_question_count(1);
 
                 let question = question::Question::default();
 
                 let mut response = Vec::new();
                 response.extend_from_slice(&header.to_bytes());
                 response.extend_from_slice(&question.to_bytes());
+
                 udp_socket
                     .send_to(&response, source)
                     .expect("Failed to send response");

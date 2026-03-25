@@ -171,4 +171,8 @@ impl Header {
 
         buf
     }
+
+    pub fn set_question_count(&mut self, count: u16) {
+        self.question_count = count;
+    }
 }
