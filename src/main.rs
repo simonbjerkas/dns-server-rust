@@ -15,6 +15,7 @@ fn main() {
                 let mut header = header::Header::default();
                 header.flags.set_qr(true);
                 header.set_question_count(1);
+                header.set_answer_record_count(1);
 
                 let question = question::Question::default();
 

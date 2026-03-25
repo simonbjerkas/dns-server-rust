@@ -175,4 +175,8 @@ impl Header {
     pub fn set_question_count(&mut self, count: u16) {
         self.question_count = count;
     }
+
+    pub fn set_answer_record_count(&mut self, count: u16) {
+        self.answer_record_count = count;
+    }
 }
