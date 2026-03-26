@@ -168,7 +168,7 @@ impl Header {
         flags.set_tc(false);
         flags.set_ra(false);
         flags.set_z(0);
-        if flags.rcode() != 0 {
+        if flags.opcode() != 0 {
             flags.set_rcode(4);
         }
 
