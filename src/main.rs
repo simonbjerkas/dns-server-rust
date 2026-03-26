@@ -4,6 +4,8 @@ mod question;
 
 use std::net::UdpSocket;
 
+use crate::header::Header;
+
 fn main() {
     let udp_socket = UdpSocket::bind("127.0.0.1:2053").expect("Failed to bind to address");
     let mut buf = [0; 512];
@@ -12,7 +14,11 @@ fn main() {
         match udp_socket.recv_from(&mut buf) {
             Ok((size, source)) => {
                 println!("Received {} bytes from {}", size, source);
-                let mut header = header::Header::default();
+
+                let cursor = std::io::Cursor::new(&mut buf[..]);
+                let recv_header = Header::parse(cursor).expect("expects valid header");
+                let mut header = Header::build(recv_header);
+
                 header.flags.set_qr(true);
                 header.set_question_count(1);
                 header.set_answer_record_count(1);
