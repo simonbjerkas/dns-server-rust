@@ -1,4 +1,6 @@
-use std::io::{Cursor, Read, Write};
+use std::io::{Cursor, Write};
+
+use super::read_u16_be;
 
 pub struct Header {
     id: u16,
@@ -172,8 +174,6 @@ impl Header {
             flags.set_rcode(4);
         }
 
-        println!("{flags:?}");
-
         Header {
             id: header.id,
             flags,
@@ -184,13 +184,13 @@ impl Header {
         }
     }
 
-    pub fn parse(mut cursor: Cursor<&mut [u8]>) -> std::io::Result<Header> {
-        let id = read_u16_be(&mut cursor)?;
-        let flags = Flags(read_u16_be(&mut cursor)?);
-        let question_count = read_u16_be(&mut cursor)?;
-        let answer_record_count = read_u16_be(&mut cursor)?;
-        let authority_record_count = read_u16_be(&mut cursor)?;
-        let additional_record_count = read_u16_be(&mut cursor)?;
+    pub fn parse(cursor: &mut Cursor<&mut [u8]>) -> std::io::Result<Header> {
+        let id = read_u16_be(cursor)?;
+        let flags = Flags(read_u16_be(cursor)?);
+        let question_count = read_u16_be(cursor)?;
+        let answer_record_count = read_u16_be(cursor)?;
+        let authority_record_count = read_u16_be(cursor)?;
+        let additional_record_count = read_u16_be(cursor)?;
 
         Ok(Header {
             id,
@@ -231,11 +231,4 @@ impl Header {
     pub fn set_answer_record_count(&mut self, count: u16) {
         self.answer_record_count = count;
     }
-}
-
-fn read_u16_be(cursor: &mut Cursor<&mut [u8]>) -> std::io::Result<u16> {
-    let mut bytes = [0u8; 2];
-    cursor.read_exact(&mut bytes)?;
-
-    Ok(u16::from_be_bytes(bytes))
 }

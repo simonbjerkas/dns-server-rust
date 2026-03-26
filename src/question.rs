@@ -1,3 +1,7 @@
+use std::io::{BufRead, Cursor};
+
+use super::read_u16_be;
+
 pub struct Question {
     qname: Vec<u8>,
     qtype: u16,
@@ -15,6 +19,29 @@ impl Default for Question {
 }
 
 impl Question {
+    pub fn build(question: Question) -> Question {
+        Question {
+            qname: question.qname,
+            qtype: 1,
+            qrecord: 1,
+        }
+    }
+
+    pub fn parse(cursor: &mut Cursor<&mut [u8]>) -> std::io::Result<Question> {
+        let mut qname = Vec::new();
+        cursor
+            .read_until(0, &mut qname)
+            .expect("failed to read qname");
+        let qtype = read_u16_be(cursor)?;
+        let qrecord = read_u16_be(cursor)?;
+
+        Ok(Question {
+            qname,
+            qtype,
+            qrecord,
+        })
+    }
+
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut buf = Vec::new();
 
