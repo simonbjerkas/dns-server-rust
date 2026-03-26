@@ -30,7 +30,7 @@ impl Question {
     pub fn parse(cursor: &mut Cursor<&mut [u8]>) -> std::io::Result<Question> {
         let mut qname = Vec::new();
         cursor
-            .read_until(0, &mut qname)
+            .read_until(b'\0', &mut qname)
             .expect("failed to read qname");
         let qtype = read_u16_be(cursor)?;
         let qrecord = read_u16_be(cursor)?;
