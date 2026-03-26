@@ -9,7 +9,7 @@ pub struct Header {
     additional_record_count: u16,
 }
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub struct Flags(u16);
 
 #[allow(dead_code)]
@@ -171,6 +171,8 @@ impl Header {
         if flags.rcode() != 0 {
             flags.set_rcode(4);
         }
+
+        println!("{flags:?}");
 
         Header {
             id: header.id,
