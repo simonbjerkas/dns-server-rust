@@ -29,7 +29,7 @@ fn main() {
                 let recv_question = Question::parse(&mut cursor).expect("expects valid question");
                 let question = Question::build(recv_question);
 
-                let answer = Answer::default();
+                let answer = Answer::build(&question);
 
                 let mut response = Vec::new();
                 response.extend_from_slice(&header.to_bytes());

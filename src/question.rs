@@ -3,7 +3,7 @@ use std::io::{BufRead, Cursor};
 use super::read_u16_be;
 
 pub struct Question {
-    qname: Vec<u8>,
+    pub qname: Vec<u8>,
     qtype: u16,
     qrecord: u16,
 }

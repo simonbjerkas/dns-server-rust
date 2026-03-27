@@ -1,3 +1,5 @@
+use crate::question::Question;
+
 use super::question::encode_name;
 
 pub struct Answer {
@@ -23,6 +25,17 @@ impl Default for Answer {
 }
 
 impl Answer {
+    pub fn build(question: &Question) -> Anwer {
+        Answer {
+            aname: question.qname,
+            atype: 1,
+            aclass: 1,
+            attl: 60,
+            rdlength: 4,
+            rdata: encode_ip("8.8.8.8"),
+        }
+    }
+
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut out = Vec::new();
 
