@@ -5,7 +5,7 @@ use super::read_u16_be;
 pub struct Header {
     id: u16,
     pub flags: Flags,
-    question_count: u16,
+    pub question_count: u16,
     answer_record_count: u16,
     authority_record_count: u16,
     additional_record_count: u16,
@@ -177,8 +177,8 @@ impl Header {
         Header {
             id: header.id,
             flags,
-            question_count: 0,
-            answer_record_count: 0,
+            question_count: header.question_count,
+            answer_record_count: header.question_count,
             authority_record_count: 0,
             additional_record_count: 0,
         }

@@ -20,21 +20,32 @@ fn main() {
 
                 let mut cursor = std::io::Cursor::new(&mut buf[..]);
                 let recv_header = Header::parse(&mut cursor).expect("expects valid header");
+
+                let mut questions = Vec::new();
+                for _ in 0..recv_header.question_count {
+                    let recv = Question::parse(&mut cursor).expect("expects valid question");
+                    let q = Question::build(recv);
+                    questions.push(q);
+                }
+
                 let mut header = Header::build(recv_header);
 
                 header.flags.set_qr(true);
-                header.set_question_count(1);
-                header.set_answer_record_count(1);
-
-                let recv_question = Question::parse(&mut cursor).expect("expects valid question");
-                let question = Question::build(recv_question);
-
-                let answer = Answer::build(&question);
+                header.set_question_count(questions.len() as u16);
+                header.set_answer_record_count(questions.len() as u16);
 
                 let mut response = Vec::new();
                 response.extend_from_slice(&header.to_bytes());
-                response.extend_from_slice(&question.to_bytes());
-                response.extend_from_slice(&answer.to_bytes());
+
+                let mut answers = Vec::new();
+                for q in questions {
+                    answers.push(Answer::build(&q));
+                    response.extend_from_slice(&q.to_bytes());
+                }
+
+                for a in answers {
+                    response.extend_from_slice(&a.to_bytes());
+                }
 
                 udp_socket
                     .send_to(&response, source)
