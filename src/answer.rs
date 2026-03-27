@@ -25,9 +25,9 @@ impl Default for Answer {
 }
 
 impl Answer {
-    pub fn build(question: &Question) -> Anwer {
+    pub fn build(question: &Question) -> Answer {
         Answer {
-            aname: question.qname,
+            aname: question.qname.clone(),
             atype: 1,
             aclass: 1,
             attl: 60,
