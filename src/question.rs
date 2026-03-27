@@ -1,6 +1,6 @@
-use std::io::{BufRead, Cursor};
+use std::io::{Cursor, Read};
 
-use super::read_u16_be;
+use super::{read_u8, read_u16_be};
 
 pub struct Question {
     pub qname: Vec<u8>,
@@ -29,9 +29,34 @@ impl Question {
 
     pub fn parse(cursor: &mut Cursor<&mut [u8]>) -> std::io::Result<Question> {
         let mut qname = Vec::new();
-        cursor
-            .read_until(b'\0', &mut qname)
-            .expect("failed to read qname");
+
+        loop {
+            let byte = read_u8(cursor)?;
+            if byte == b'\0' {
+                qname.push(byte);
+                break;
+            }
+
+            if byte & 0xC0 == 0xC0 {
+                let next_byte = read_u8(cursor)?;
+                let offset = ((byte & 0x3F) as u16) << 8 | next_byte as u16;
+                let pos = cursor.position();
+                cursor.set_position(offset as u64);
+                loop {
+                    let byte = read_u8(cursor)?;
+                    if byte == b'\0' {
+                        qname.push(byte);
+                        break;
+                    }
+                    read_label(cursor, byte, &mut qname)?;
+                }
+                cursor.set_position(pos);
+                break;
+            } else {
+                read_label(cursor, byte, &mut qname)?;
+            }
+        }
+
         let qtype = read_u16_be(cursor)?;
         let qrecord = read_u16_be(cursor)?;
 
@@ -63,4 +88,16 @@ pub fn encode_name(name: &str) -> Vec<u8> {
 
     out.push(0);
     out
+}
+
+fn read_label(
+    cursor: &mut Cursor<&mut [u8]>,
+    byte: u8,
+    qname: &mut Vec<u8>,
+) -> std::io::Result<()> {
+    let mut buf = vec![0u8; byte as usize];
+    cursor.read_exact(&mut buf)?;
+    qname.push(byte);
+    qname.extend_from_slice(&buf);
+    Ok(())
 }

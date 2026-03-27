@@ -60,8 +60,15 @@ fn main() {
 }
 
 fn read_u16_be(cursor: &mut std::io::Cursor<&mut [u8]>) -> std::io::Result<u16> {
-    let mut bytes = [0u8; 2];
-    cursor.read_exact(&mut bytes)?;
+    let mut buf = [0u8; 2];
+    cursor.read_exact(&mut buf)?;
 
-    Ok(u16::from_be_bytes(bytes))
+    Ok(u16::from_be_bytes(buf))
+}
+
+fn read_u8(cursor: &mut std::io::Cursor<&mut [u8]>) -> std::io::Result<u8> {
+    let mut buf = [0u8; 1];
+    cursor.read_exact(&mut buf)?;
+
+    Ok(buf[0])
 }
