@@ -1,37 +1,76 @@
-[![progress-banner](https://backend.codecrafters.io/progress/dns-server/3fd22234-9b22-404a-9071-661050daa34d)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# DNS Server in Rust
 
-This is a starting point for Rust solutions to the
-["Build Your Own DNS server" Challenge](https://app.codecrafters.io/courses/dns-server/overview).
+A DNS server implementation written in Rust from scratch, built as part of the [CodeCrafters "Build Your Own DNS Server"](https://app.codecrafters.io/courses/dns-server/overview) challenge.
 
-In this challenge, you'll build a DNS server that's capable of parsing and
-creating DNS packets, responding to DNS queries, handling various record types
-and doing recursive resolve. Along the way we'll learn about the DNS protocol,
-DNS packet format, root servers, authoritative servers, forwarding servers,
-various record types (A, AAAA, CNAME, etc) and more.
+## What it does
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+This server listens for DNS queries over UDP and responds with DNS answers. It supports:
 
-# Passing the first stage
+- Parsing and serializing DNS packets (header, question, answer sections)
+- Handling multiple questions in a single DNS message
+- Label compression in DNS names (pointer-based decompression)
+- **Forwarding mode** — proxies queries to an upstream resolver when launched with `--resolver`
+- Responding with `RCODE 4` (Not Implemented) for non-standard opcodes
 
-The entry point for your `your_program.sh` implementation is in `src/main.rs`.
-Study and uncomment the relevant code, and push your changes to pass the first
-stage:
+## Project structure
 
-```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
+```
+src/
+├── main.rs       # UDP server loop, request dispatch, forwarding logic
+├── header.rs     # DNS message header and flags (QR, opcode, AA, TC, RD, RA, RCODE, etc.)
+├── question.rs   # DNS question section — parsing, encoding, label compression
+└── answer.rs     # DNS answer section (A records) — parsing and serialization
 ```
 
-Time to move on to the next stage!
+## Running
 
-# Stage 2 & beyond
+**Standalone mode** (listens on `127.0.0.1:2053`):
 
-Note: This section is for stages 2 and beyond.
+```sh
+cargo run
+```
 
-1. Ensure you have `cargo (1.93)` installed locally
-1. Run `./your_program.sh` to run your program, which is implemented in
-   `src/main.rs`. This command compiles your Rust project, so it might be slow
-   the first time you run it. Subsequent runs will be fast.
-1. Commit your changes and run `git push origin master` to submit your solution
-   to CodeCrafters. Test output will be streamed to your terminal.
+**Forwarding mode** (proxies to an upstream resolver):
+
+```sh
+cargo run -- --resolver 8.8.8.8:53
+```
+
+Or use the provided script:
+
+```sh
+./your_program.sh
+./your_program.sh --resolver 8.8.8.8:53
+```
+
+## Testing
+
+You can send a DNS query with `dig`:
+
+```sh
+dig @127.0.0.1 -p 2053 example.com
+```
+
+## DNS packet format
+
+Each DNS message is structured as:
+
+```
++------------------+
+|     Header       |  12 bytes — ID, flags, counts
++------------------+
+|   Question(s)    |  variable — QNAME, QTYPE, QCLASS
++------------------+
+|    Answer(s)     |  variable — NAME, TYPE, CLASS, TTL, RDLENGTH, RDATA
++------------------+
+```
+
+The header flags field encodes: QR, Opcode, AA, TC, RD, RA, Z (reserved), and RCODE.
+
+## Dependencies
+
+| Crate       | Purpose                 |
+| ----------- | ----------------------- |
+| `anyhow`    | Flexible error handling |
+| `thiserror` | Typed error definitions |
+| `bytes`     | Buffer management       |
