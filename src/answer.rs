@@ -1,3 +1,5 @@
+use std::io::{BufRead, Cursor, Read};
+
 use crate::question::Question;
 
 use super::question::encode_name;
@@ -34,6 +36,26 @@ impl Answer {
             rdlength: 4,
             rdata: encode_ip("8.8.8.8"),
         }
+    }
+
+    pub fn parse(cursor: &mut Cursor<&mut [u8]>) -> std::io::Result<Answer> {
+        let mut aname = Vec::new();
+        let _ = cursor.read_until(b'\0', &mut aname);
+        let atype = super::read_u16_be(cursor)?;
+        let aclass = super::read_u16_be(cursor)?;
+        let attl = super::read_u32_be(cursor)?;
+        let rdlength = super::read_u16_be(cursor)?;
+        let mut rdata = [0; 4];
+        cursor.read_exact(&mut rdata)?;
+
+        Ok(Answer {
+            aname,
+            atype,
+            aclass,
+            attl,
+            rdlength,
+            rdata: rdata.to_vec(),
+        })
     }
 
     pub fn to_bytes(&self) -> Vec<u8> {
